@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타자 대결 — 안드로이드 앱 다운로드</title>
+<style>
+  :root { color-scheme: dark; --bg:#1b1f3b; --card:#262b52; --text:#f2f3fa; --muted:#a9adc9; --accent:#ffc83d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+         background:var(--bg); color:var(--text); line-height:1.6; }
+  main { max-width: 560px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: 2.2rem; margin: 0 0 4px; }
+  .tagline { color: var(--muted); margin: 0 0 28px; }
+  .card { background: var(--card); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+  .version { font-size: 1.4rem; font-weight: 700; }
+  .meta { color: var(--muted); font-size: .95rem; }
+  .btn { display:block; text-align:center; background:var(--accent); color:#1b1f3b; font-weight:700;
+         font-size:1.15rem; padding:16px; border-radius:12px; text-decoration:none; margin-top:16px; }
+  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .notes { white-space: pre-wrap; margin-top: 12px; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  ol { padding-left: 20px; margin: 0; }
+  ul.history { list-style:none; padding:0; margin:0; }
+  ul.history li { padding: 8px 0; border-top: 1px solid #ffffff1a; display:flex; justify-content:space-between; gap:12px; }
+  ul.history li:first-child { border-top: 0; }
+  a { color: var(--accent); }
+  .error { color: #ff8a8a; }
+</style>
+</head>
+<body>
+<main>
+  <h1>타자 대결</h1>
+  <p class="tagline">떨어지는 단어를 쳐서 없애는 모바일 타자 게임</p>
+
+  <section class="card" aria-live="polite">
+    <div class="version" id="version">최신 버전 불러오는 중…</div>
+    <div class="meta" id="meta"></div>
+    <a class="btn" id="download" href="https://github.com/webpgmlee/download/releases?q=taja-game">APK 다운로드</a>
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <section class="card">
+    <h2>설치 방법</h2>
+    <ol>
+      <li>안드로이드 폰에서 위 버튼을 눌러 APK를 받아요.</li>
+      <li>받은 파일을 열고, "출처를 알 수 없는 앱" 설치를 허용해요.</li>
+      <li>설치를 눌러요. 새 버전도 같은 방법으로 덮어 설치하면 기록이 유지돼요.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>이전 버전</h2>
+    <ul class="history" id="history"><li>불러오는 중…</li></ul>
+  </section>
+</main>
+<script>
+const REPO = 'webpgmlee/download', APP = 'taja-game-';
+const fmtDate = s => new Date(s).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+const fmtSize = b => (b / 1024 / 1024).toFixed(1) + ' MB';
+const apkOf = r => r.assets.find(a => a.name.endsWith('.apk'));
+
+fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`)
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(releases => {
+    const list = releases.filter(r => !r.draft && r.tag_name.startsWith(APP) && apkOf(r))
+      .map(r => ({ ...r, tag_name: r.tag_name.slice(APP.length) }));
+    if (!list.length) throw new Error('no releases');
+    const latest = list[0], apk = apkOf(latest);
+    document.getElementById('version').textContent = `버전 ${latest.tag_name.replace(/^v/, '')}`;
+    document.getElementById('meta').textContent = `${fmtDate(latest.published_at)} · ${fmtSize(apk.size)}`;
+    const btn = document.getElementById('download');
+    btn.href = apk.browser_download_url;
+    btn.textContent = `APK 다운로드 (${latest.tag_name})`;
+    document.getElementById('notes').textContent = latest.body || '';
+    const hist = document.getElementById('history');
+    hist.replaceChildren(...list.map(r => {
+      const li = document.createElement('li'), a = document.createElement('a'), d = document.createElement('span');
+      a.href = apkOf(r).browser_download_url; a.textContent = r.tag_name;
+      d.className = 'meta'; d.textContent = fmtDate(r.published_at);
+      li.append(a, d); return li;
+    }));
+  })
+  .catch(() => {
+    document.getElementById('version').innerHTML =
+      '<span class="error">버전 정보를 불러오지 못했어요.</span>';
+    document.getElementById('history').innerHTML =
+      `<li><a href="https://github.com/${REPO}/releases?q=taja-game">GitHub 릴리스 페이지에서 보기</a></li>`;
+  });
+</script>
+</body>
+</html>
