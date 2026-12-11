@@ -1,4 +1,4 @@
-# 각 프로젝트의 tool/release.ps1이 프로젝트 레포에 릴리스를 만든 뒤 호출한다.
+﻿# 각 프로젝트의 tool/release.ps1이 프로젝트 레포에 릴리스를 만든 뒤 호출한다.
 #   publish.ps1 -App chvalon -Tag v0.13.0-dev -Apk <apk 경로> -Page <프로젝트의 페이지 html> -Title "..." -Notes "..." [-Prerelease]
 # 1) 공개 레포 webpgmlee/download 에 릴리스 "<App>-<Tag>"로 APK를 올린다.
 # 2) 페이지의 APK 링크(download 레포 주소), <span data-ver>, <span data-size>를 새 릴리스로 고쳐
